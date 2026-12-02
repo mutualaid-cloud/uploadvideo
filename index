@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>رفع فيديو — Upload Video</title>
+
+  <!-- WhatsApp / Open Graph preview card -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="رفع فيديو — Upload Video" />
+  <meta property="og:description" content="اضغط لفتح مجلد الرفع واختيار الفيديو الخاص بك" />
+  <meta property="og:image" content="https://YOUR-USERNAME.github.io/YOUR-REPO/upload-ar.png" />
+
+  <!-- Automatic redirect to your Google Drive folder -->
+  <meta http-equiv="refresh" content="1; url=https://drive.google.com/drive/folders/1nX6OxN7JflU6PkSReeSsaAMdX0Yfnwxa?usp=sharing" />
+  <script>
+    window.location.replace("https://drive.google.com/drive/folders/1nX6OxN7JflU6PkSReeSsaAMdX0Yfnwxa?usp=sharing");
+  </script>
+</head>
+<body style="background-color: #EFE5CE; color: #3D2B1F; font-family: sans-serif; text-align: center; padding: 48px 20px;">
+  <h2 style="color: #8E2430;">جاري فتح مجلد رفع الفيديو...</h2>
+  <p>إذا لم يتم تحويلك تلقائياً، اضغط على الرابط أدناه:</p>
+  <p>
+    <a href="https://drive.google.com/drive/folders/1nX6OxN7JflU6PkSReeSsaAMdX0Yfnwxa?usp=sharing"
+       style="display: inline-block; background-color: #8E2430; color: #FFFFFF; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold;">
+      رفع فيديو (Open Folder)
+    </a>
+  </p>
+</body>
+</html>
