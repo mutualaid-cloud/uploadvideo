@@ -1,26 +1,154 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>رفع فيديو — Upload Video</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- ETIQUETAS PARA QUE EN WHATSAPP PAREZCA UN BOTÓN -->
+  <title>📤 SUBIR VIDEO AQUÍ</title>
+  <meta property="og:title" content="📤 TOCA AQUÍ PARA SUBIR TU VIDEO">
+  <meta property="og:description" content="Selecciona un video de tu galería para enviarlo directamente.">
+  <meta property="og:type" content="website">
+  <!-- Opcional: puedes poner la URL de una imagen llamativa de un botón aquí -->
+  <!-- <meta property="og:image" content="https://tu-imagen-boton.png"> -->
 
-  <!-- WhatsApp / Open Graph preview card -->
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="رفع فيديو — Upload Video" />
-  <meta property="og:description" content="اضغط لفتح مجلد الرفع واختيار الفيديو الخاص بك" />
-  <meta property="og:image" content="https://YOUR-USERNAME.github.io/YOUR-REPO/upload-ar.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-
-  <!-- Automatic redirect to Google Drive folder -->
-  <meta http-equiv="refresh" content="1; url=https://drive.google.com/drive/folders/YOUR_FOLDER_ID" />
-  <script>
-    window.location.replace("https://drive.google.com/drive/folders/YOUR_FOLDER_ID");
-  </script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .card {
+      background: white;
+      padding: 32px 24px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      text-align: center;
+      max-width: 400px;
+      width: 100%;
+    }
+    h2 { margin-top: 0; color: #1c1e21; font-size: 22px; }
+    p { color: #606770; font-size: 15px; margin-bottom: 24px; }
+    .btn {
+      display: inline-block;
+      background-color: #25D366;
+      color: white;
+      font-size: 18px;
+      font-weight: bold;
+      padding: 16px 28px;
+      border-radius: 50px;
+      cursor: pointer;
+      border: none;
+      width: 100%;
+      box-sizing: border-box;
+      box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);
+      transition: transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    input[type="file"] { display: none; }
+    #status {
+      margin-top: 20px;
+      font-weight: 500;
+      font-size: 15px;
+      color: #333;
+    }
+    .spinner {
+      display: none;
+      margin: 16px auto 0;
+      width: 32px;
+      height: 32px;
+      border: 4px solid #e4e6eb;
+      border-top: 4px solid #25D366;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  </style>
 </head>
-<body style="font-family: sans-serif; text-align: center; padding: 40px;">
-  <p>جاري فتح مجلد رفع الفيديو...</p>
-  <p><a href="https://drive.google.com/drive/folders/YOUR_FOLDER_ID">اضغط هنا إذا لم يفتح تلقائياً</a></p>
+<body>
+
+  <div class="card">
+    <h2>Enviar Video</h2>
+    <p>Toca el botón verde para elegir un video de tu teléfono (máx. 35 MB).</p>
+    
+    <label for="videoInput" class="btn" id="uploadBtn">🎥 Elegir Video</label>
+    <input type="file" id="videoInput" accept="video/*">
+    
+    <div class="spinner" id="spinner"></div>
+    <div id="status"></div>
+  </div>
+
+  <script>
+    // PEGA AQUÍ LA URL DE TU APLICACIÓN WEB DE GOOGLE APPS SCRIPT
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxEZEQuEuyJeyI03MoFSmcceW4dYNouzz2dGI8zue6cxGh-Z4MbN9dql5ot6PsldM-0/exec';
+
+    const videoInput = document.getElementById('videoInput');
+    const statusDiv = document.getElementById('status');
+    const spinner = document.getElementById('spinner');
+    const uploadBtn = document.getElementById('uploadBtn');
+
+    // Intenta abrir el selector automáticamente al cargar la página
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        try { videoInput.click(); } catch (e) {}
+      }, 400);
+    });
+
+    videoInput.addEventListener('change', function() {
+      const file = this.files[0];
+      if (!file) return;
+
+      // Límite recomendado para Apps Script (aprox. 35 MB por límite de memoria Base64)
+      if (file.size > 38 * 1024 * 1024) {
+        statusDiv.style.color = '#d93025';
+        statusDiv.textContent = '⚠️ El video es muy pesado (máx. 35 MB). Envía uno más corto o comprimido.';
+        return;
+      }
+
+      uploadBtn.style.display = 'none';
+      spinner.style.display = 'block';
+      statusDiv.style.color = '#1c1e21';
+      statusDiv.textContent = 'Subiendo video, no cierres esta ventana...';
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const payload = {
+          fileName: file.name,
+          mimeType: file.type,
+          fileData: e.target.result
+        };
+
+        fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        })
+        .then(res => res.json())
+        .then(data => {
+          spinner.style.display = 'none';
+          if (data.status === 'success') {
+            statusDiv.style.color = '#188038';
+            statusDiv.textContent = '✅ ¡Video enviado con éxito! Ya puedes cerrar esta página.';
+          } else {
+            throw new Error(data.message);
+          }
+        })
+        .catch(err => {
+          spinner.style.display = 'none';
+          uploadBtn.style.display = 'inline-block';
+          statusDiv.style.color = '#d93025';
+          statusDiv.textContent = '❌ Hubo un error al subir el video. Inténtalo de nuevo.';
+          console.error(err);
+        });
+      };
+      reader.readAsDataURL(file);
+    });
+  </script>
+
 </body>
 </html>
